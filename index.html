@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080d0b">
+  <title>Китепкана — Library Terminal</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="config.js"></script>
+  <script defer src="logic.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <div class="scanlines" aria-hidden="true"></div>
+  <header class="topbar">
+    <a class="brand" href="#home" aria-label="Главная"><span class="brand-mark">К</span><span>KITепкана<span class="brand-dot">_</span></span></a>
+    <nav aria-label="Основная навигация"><a class="active" href="#catalog">Каталог</a><a href="#loans">Выдачи <span id="nav-loan-count" class="nav-count">0</span></a><a href="#readers">Читатели</a></nav>
+    <div class="system-status"><span class="pulse"></span> СИСТЕМА АКТИВНА</div>
+  </header>
+  <main id="home">
+    <section class="hero">
+      <div class="hero-copy"><div class="eyebrow"><span>БИБЛИОТЕЧНЫЙ ТЕРМИНАЛ</span><span class="eyebrow-line"></span><span>KG / CA</span></div>
+        <h1>Истории,<br>которые <em>живут.</em></h1>
+        <p>Литература Кыргызстана и Центральной Азии.<br>Сохраняем слова, передаём смыслы.</p>
+        <a class="hero-link" href="#catalog">ОТКРЫТЬ КАТАЛОГ <span>↘</span></a>
+      </div>
+      <div class="hero-art" aria-hidden="true"><div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div><div class="art-sun"></div><div class="art-mountain mountain-back"></div><div class="art-mountain mountain-front"></div><div class="art-book"><span>СЛОВО<br>ОСТАЁТСЯ</span><i></i></div><div class="art-coordinate">42°52' N<br>74°36' E</div></div>
+      <div class="hero-index"><span>01</span><span class="index-line"></span><span>БИБЛИОТЕКА</span></div>
+    </section>
+    <section class="stats" aria-label="Статистика"><div><span class="stat-icon">▤</span><span id="stat-books" class="stat-number">—</span><span class="stat-label">КНИГ В КАТАЛОГЕ</span></div><div><span class="stat-icon">↗</span><span id="stat-loans" class="stat-number">—</span><span class="stat-label">АКТИВНЫХ ВЫДАЧ</span></div><div><span class="stat-icon">◎</span><span id="stat-readers" class="stat-number">—</span><span class="stat-label">ЧИТАТЕЛЕЙ</span></div><div class="stat-note"><span class="pulse"></span> КАТАЛОГ ОБНОВЛЁН<br><small id="last-updated">ОЖИДАНИЕ ДАННЫХ...</small></div></section>
+    <section id="catalog" class="section catalog-section">
+      <div class="section-heading"><div><div class="eyebrow"><span>01 / КОЛЛЕКЦИЯ</span></div><h2>Каталог<span class="brand-dot">_</span></h2></div><button id="add-book-open" class="outline-button"><span>＋</span> ДОБАВИТЬ КНИГУ</button></div>
+      <div class="catalog-tools"><label class="search-box"><span>⌕</span><input id="search" type="search" placeholder="Название или автор..." aria-label="Поиск по названию или автору"><kbd> / </kbd></label><div class="filters" role="group" aria-label="Фильтр по жанру"><button class="filter active" data-category="all">ВСЕ</button><button class="filter" data-category="Эпос">ЭПОС</button><button class="filter" data-category="Проза">ПРОЗА</button><button class="filter" data-category="Поэзия">ПОЭЗИЯ</button><button class="filter" data-category="История">ИСТОРИЯ</button></div><span id="result-count" class="result-count">0 ЗАПИСЕЙ</span></div>
+      <div id="catalog-state" class="notice" role="status">Загрузка каталога...</div>
+      <div id="book-grid" class="book-grid"></div>
+    </section>
+    <section id="loans" class="section loans-section"><div class="section-heading"><div><div class="eyebrow"><span>02 / ОБОРОТ КНИГ</span></div><h2>Активные выдачи<span class="brand-dot">_</span></h2></div><span class="section-count" id="loan-heading-count">0 АКТИВНЫХ</span></div><div id="loan-list" class="loan-list"></div></section>
+    <section id="readers" class="section readers-section"><div class="section-heading"><div><div class="eyebrow"><span>03 / СООБЩЕСТВО</span></div><h2>Читатели<span class="brand-dot">_</span></h2></div><button id="add-reader-open" class="outline-button"><span>＋</span> НОВЫЙ ЧИТАТЕЛЬ</button></div><div id="reader-list" class="reader-list"></div></section>
+  </main>
+  <footer><a class="brand" href="#home"><span class="brand-mark">К</span><span>KITепкана<span class="brand-dot">_</span></span></a><span>ЛИТЕРАТУРНОЕ НАСЛЕДИЕ КЫРГЫЗСТАНА И ЦЕНТРАЛЬНОЙ АЗИИ</span><span>© 2026</span></footer>
+  <dialog id="book-dialog"><form id="book-form" method="dialog"><div class="dialog-top"><span class="eyebrow">НОВАЯ ЗАПИСЬ / КАТАЛОГ</span><button type="button" class="dialog-close" data-close>×</button></div><h3>Добавить книгу<span class="brand-dot">_</span></h3><label>НАЗВАНИЕ<input name="title" required maxlength="120" placeholder="Например, Джамиля"></label><label>АВТОР<input name="author" required maxlength="100" placeholder="Чингиз Айтматов"></label><div class="form-row"><label>ЖАНР<select name="category"><option>Проза</option><option>Эпос</option><option>Поэзия</option><option>История</option></select></label><label>ГОД<input name="year" type="number" min="1000" max="2026" value="2020"></label></div><label>ЭКЗЕМПЛЯРЫ<input name="copies" type="number" min="1" max="99" value="3" required></label><label class="check-label"><input name="popular" type="checkbox"> Отметить как популярную книгу</label><p class="form-hint">Популярные книги при остатке 2 экземпляра или меньше выдаются на 7 дней.</p><div class="dialog-actions"><button type="button" class="text-button" data-close>ОТМЕНА</button><button class="solid-button" type="submit">СОХРАНИТЬ КНИГУ ↗</button></div></form></dialog>
+  <dialog id="reader-dialog"><form id="reader-form" method="dialog"><div class="dialog-top"><span class="eyebrow">НОВАЯ ЗАПИСЬ / ЧИТАТЕЛИ</span><button type="button" class="dialog-close" data-close>×</button></div><h3>Новый читатель<span class="brand-dot">_</span></h3><label>ИМЯ И ФАМИЛИЯ<input name="name" required maxlength="100" placeholder="Имя читателя"></label><label>КОНТАКТ (НЕОБЯЗАТЕЛЬНО)<input name="contact" maxlength="120" placeholder="Телефон или email"></label><div class="dialog-actions"><button type="button" class="text-button" data-close>ОТМЕНА</button><button class="solid-button" type="submit">ДОБАВИТЬ ↗</button></div></form></dialog>
+  <dialog id="loan-dialog"><form id="loan-form" method="dialog"><div class="dialog-top"><span class="eyebrow">ОПЕРАЦИЯ / ВЫДАЧА</span><button type="button" class="dialog-close" data-close>×</button></div><h3>Выдать книгу<span class="brand-dot">_</span></h3><p id="loan-book-title" class="form-hint"></p><input name="book_id" type="hidden"><label>ЧИТАТЕЛЬ<select name="member_id" required></select></label><div class="dialog-actions"><button type="button" class="text-button" data-close>ОТМЕНА</button><button class="solid-button" type="submit">ПОДТВЕРДИТЬ ВЫДАЧУ ↗</button></div></form></dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
