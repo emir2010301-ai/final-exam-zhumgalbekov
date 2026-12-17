@@ -42,7 +42,7 @@
       }
       render(); $("#last-updated").textContent=`${new Date().toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"})} · ${db?"SUPABASE":"ЛОКАЛЬНЫЙ РЕЖИМ"}`;
     } catch(error) {
-      console.error(error); $("#catalog-state").className="notice error"; $("#catalog-state").textContent="Не удалось загрузить данные: проверьте таблицы, ключ Supabase и RLS политики.";
+      console.error(error); $("#catalog-state").className="notice error"; $("#catalog-state").textContent="Supabase: "+(error?.message||"неизвестная ошибка")+". Проверь URL, ключ, таблицы и RLS.";
     }
   }
   function render() {
